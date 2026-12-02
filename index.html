@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Claude 账号托管市场调研与企业级 Token 服务商演进蓝图</title>
+  <meta name="description" content="2026年市面 Claude 账号托管站点（Mac mini / VPS / 本地受控客户端）全景调研、质保层级拆解，以及基于 sub2api + vm2api 转型企业级 Token 服务商的能力架构与开发路线图。" />
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-warm: #EFECE4;
+      --surface-dark: #181715;
+      --ink: #171614;
+      --ink-2: #4A4640;
+      --ink-3: #7A746B;
+      --line: #E0DBD1;
+      --line-strong: #C9C2B6;
+      --accent: #C4462A;
+      --accent-soft: #FBECE8;
+      --forest: #1C5644;
+      --forest-soft: #E5F2ED;
+      --amber: #A66016;
+      --amber-soft: #FAF0E2;
+      --slate: #2D4A6B;
+      --slate-soft: #EAF0F7;
+      --neutral-pill: #ECE9E2;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(196, 70, 42, 0.045) 0%, transparent 38%),
+        radial-gradient(circle at 88% 14%, rgba(28, 86, 68, 0.045) 0%, transparent 42%);
+    }
+
+    /* Reading progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 200;
+      transition: width 0.08s linear;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(246, 244, 239, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--ink);
+      color: #F6F4EF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-nav a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s, color 0.15s;
+    }
+    .top-nav a:hover, .top-nav a.active {
+      background: var(--surface-warm);
+      color: var(--ink);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-ghost {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .btn-ghost:hover {
+      border-color: var(--ink);
+      background: #fff;
+    }
+    .btn-ghost:active { transform: translateY(1px); }
+
+    /* Hero Masthead */
+    .masthead {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 56px 28px 40px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dossier-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .dossier-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .masthead-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.95fr);
+      gap: 44px;
+      align-items: end;
+    }
+    h1.hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+    h1.hero-title span {
+      color: var(--accent);
+    }
+    .hero-lead {
+      font-size: 16.5px;
+      color: var(--ink-2);
+      max-width: 66ch;
+      line-height: 1.78;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.forest { color: var(--forest); }
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      line-height: 1.45;
+    }
+
+    /* Main Workspace with Sticky TOC */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 40px 28px 96px;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 84px;
+    }
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 12px;
+      padding-left: 12px;
+    }
+    .toc-list {
+      list-style: none;
+      border-left: 1px solid var(--line);
+    }
+    .toc-list li a {
+      display: block;
+      padding: 7px 12px;
+      font-size: 13px;
+      color: var(--ink-2);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+      transition: all 0.15s;
+      line-height: 1.4;
+    }
+    .toc-list li a:hover {
+      color: var(--ink);
+      background: rgba(239, 236, 228, 0.55);
+    }
+    .toc-list li a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      font-weight: 600;
+      background: rgba(251, 236, 232, 0.45);
+    }
+    .toc-sub {
+      padding-left: 22px !important;
+      font-size: 12.5px !important;
+      color: var(--ink-3) !important;
+    }
+    .toc-sub.active { color: var(--accent) !important; }
+
+    .sidebar-note {
+      margin-top: 24px;
+      padding: 14px;
+      background: var(--surface-warm);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+    .sidebar-note strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    /* Sections */
+    .content section {
+      margin-bottom: 72px;
+      scroll-margin-top: 80px;
+    }
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-eyebrow::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    h2.section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(23px, 2.6vw, 31px);
+      font-weight: 700;
+      line-height: 1.28;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    .section-intro {
+      color: var(--ink-2);
+      font-size: 15.5px;
+      margin-bottom: 28px;
+      max-width: 74ch;
+    }
+    h3.sub-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 30px 0 14px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Executive Summary Strip */
+    .exec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .exec-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .exec-card.accent { border-top-color: var(--accent); }
+    .exec-card.forest { border-top-color: var(--forest); }
+    .exec-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .exec-card h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .exec-card p {
+      font-size: 13.8px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
+    /* Market Filter Toolbar */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: var(--surface-warm); color: var(--ink); }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #F6F4EF;
+    }
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.78;
+      margin-left: 4px;
+    }
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      width: 210px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--ink);
+      background: #fff;
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      cursor: pointer;
+      user-select: none;
+      padding: 5px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    .toggle-pill input { accent-color: var(--forest); cursor: pointer; }
+    .toggle-pill.checked {
+      background: var(--forest-soft);
+      border-color: var(--forest);
+      color: var(--forest);
+      font-weight: 600;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+      min-width: 820px;
+    }
+    table.data-table thead th {
+      background: var(--surface-warm);
+      color: var(--ink-2);
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    table.data-table tbody td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    table.data-table tbody tr:last-child td { border-bottom: none; }
+    table.data-table tbody tr:hover { background: #FCFBF8; }
+
+    .site-link {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .site-link:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .site-type-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--neutral-pill);
+      color: var(--ink-2);
+    }
+    .site-type-tag.mac { background: var(--slate-soft); color: var(--slate); }
+    .site-type-tag.vps { background: var(--amber-soft); color: var(--amber); }
+    .site-type-tag.cli { background: var(--forest-soft); color: var(--forest); }
+
+    .price-cell {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      white-space: normal;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .badge.l1 { background: var(--forest-soft); color: var(--forest); border: 1px solid rgba(28, 86, 68, 0.25); }
+    .badge.l2 { background: #E9F3EC; color: #2D6A4F; border: 1px solid rgba(45, 106, 79, 0.2); }
+    .badge.l3 { background: var(--slate-soft); color: var(--slate); border: 1px solid rgba(45, 74, 107, 0.2); }
+    .badge.l4 { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(166, 96, 22, 0.25); }
+    .badge.l5 { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(196, 70, 42, 0.22); }
+    .warranty-note {
+      display: block;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .empty-row {
+      text-align: center;
+      padding: 36px 20px !important;
+      color: var(--ink-3);
+    }
+
+    /* Warranty Spectrum Ladder */
+    .ladder {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .ladder-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      position: relative;
+      overflow: hidden;
+    }
+    .ladder-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+    .ladder-item.l1::before { background: var(--forest); }
+    .ladder-item.l2::before { background: #3A7D5C; }
+    .ladder-item.l3::before { background: var(--slate); }
+    .ladder-item.l4::before { background: var(--amber); }
+    .ladder-item.l5::before { background: var(--accent); }
+
+    .ladder-tier {
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+    .ladder-desc {
+      font-size: 13.8px;
+      color: var(--ink-2);
+    }
+    .ladder-desc strong { color: var(--ink); }
+    .ladder-sites {
+      font-size: 13px;
+      color: var(--ink-2);
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+    }
+    .ladder-sites .lbl {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Callout Insight Box */
+    .insight-box {
+      background: var(--surface-dark);
+      color: #F4F1EA;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+    .insight-box .insight-kicker {
+      grid-column: 1 / -1;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #E38B73;
+      margin-bottom: -14px;
+    }
+    .insight-col h4 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+    .insight-col p {
+      font-size: 13.8px;
+      color: #CFCAC0;
+      line-height: 1.68;
+    }
+
+    /* Warning / Compliance Banner */
+    .compliance-banner {
+      background: var(--accent-soft);
+      border: 1px solid rgba(196, 70, 42, 0.3);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 26px;
+    }
+    .compliance-banner h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #8F2D18;
+      margin-bottom: 8px;
+    }
+    .compliance-banner ul {
+      padding-left: 18px;
+      font-size: 13.8px;
+      color: #4F2319;
+    }
+    .compliance-banner li { margin-bottom: 5px; }
+    .compliance-banner code {
+      background: rgba(255, 255, 255, 0.7);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* Enterprise 5 Pillars Grid */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+    .pillar-card.wide {
+      grid-column: 1 / -1;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F4 100%);
+      border-color: var(--line-strong);
+    }
+    .pillar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .pillar-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .pillar-card h4 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .pillar-sub {
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-bottom: 12px;
+    }
+    .pillar-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+    .pillar-card.wide .pillar-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .pillar-list li {
+      font-size: 13.8px;
+      color: var(--ink-2);
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.62;
+    }
+    .pillar-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .pillar-list li strong { color: var(--ink); }
+    .pillar-list code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-warm);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* Interactive Architecture Diagram */
+    .arch-shell {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .arch-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .arch-header h4 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .arch-hint {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .arch-svg-wrap {
+      overflow-x: auto;
+      background: #FAF9F6;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+    .arch-svg-wrap svg {
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+      display: block;
+    }
+    .arch-node {
+      cursor: pointer;
+      transition: opacity 0.18s;
+    }
+    .arch-node rect.layer-box {
+      transition: stroke 0.18s, stroke-width 0.18s, fill 0.18s;
+    }
+    .arch-node:hover rect.layer-box,
+    .arch-node.selected rect.layer-box {
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+    .arch-detail {
+      margin-top: 16px;
+      padding: 16px 18px;
+      background: var(--surface-warm);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .arch-detail-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .arch-detail-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .arch-detail-body {
+      font-size: 13.8px;
+      color: var(--ink-2);
+      line-height: 1.68;
+    }
+    .arch-detail-body code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(255,255,255,0.8);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* Engineering comparison / cards */
+    .eng-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .eng-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .eng-card h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .eng-card p {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+    .eng-card code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-warm);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    /* Roadmap Timeline */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+    .phase-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .phase-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: #F6F4EF;
+    }
+    .phase-card.p1 .phase-pill { background: var(--accent); }
+    .phase-card.p2 .phase-pill { background: var(--slate); }
+    .phase-card.p3 .phase-pill { background: var(--forest); }
+    .phase-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .phase-card h4 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .phase-goal {
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .phase-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .phase-list li {
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.58;
+    }
+    .phase-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: #F6F4EF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 300;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; gap: 24px; }
+      .sidebar { display: none; }
+      .masthead-grid { grid-template-columns: 1fr; gap: 28px; }
+      .pillar-card.wide .pillar-list { grid-template-columns: 1fr; }
+      .roadmap, .eng-grid, .exec-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .top-nav { display: none; }
+      .topbar-inner, .masthead, .layout { padding-left: 18px; padding-right: 18px; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .ladder-item { grid-template-columns: 1fr; gap: 10px; }
+      .insight-box { grid-template-columns: 1fr; }
+      .arch-detail { grid-template-columns: 1fr; gap: 8px; }
+      .search-input { width: 100%; }
+    }
+
+    @media print {
+      .topbar, .sidebar, .filter-bar, #progress-bar, #toast { display: none !important; }
+      body { background: #fff; }
+      .layout { display: block; padding: 0; }
+      .table-wrap { overflow: visible; border: 1px solid #ccc; }
+      table.data-table { min-width: 0; font-size: 11px; }
+      section { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">TR</span>
+        <span>Claude 托管调研 & 企业级 Token 网关蓝图</span>
+      </a>
+      <nav class="top-nav" aria-label="主导航">
+        <a href="#summary">核心结论</a>
+        <a href="#market">托管站点全景</a>
+        <a href="#warranty">质保分层</a>
+        <a href="#enterprise">企业级能力</a>
+        <a href="#architecture">演进架构</a>
+        <a href="#roadmap">开发路线</a>
+      </nav>
+      <div class="top-actions">
+        <button class="btn-ghost" id="copyLinkBtn" type="button">复制分享链接</button>
+        <button class="btn-ghost" onclick="window.print()" type="button">导出 PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="masthead">
+      <div class="dossier-meta">
+        <span class="dossier-tag">市场调研与架构报告</span>
+        <span>2026 年 12 月</span>
+        <span>·</span>
+        <span>覆盖 21 家主流站点与方案</span>
+        <span>·</span>
+        <span>基线栈：sub2api + vm2api</span>
+      </div>
+      <div class="masthead-grid">
+        <div>
+          <h1 class="hero-title">
+            Claude 账号托管市场全景<br />与<span>企业级 Token 服务商</span>演进蓝图
+          </h1>
+          <p class="hero-lead">
+            系统梳理 2026 年市面上海外 Mac mini 实体托管、VPS/容器槽位托管及本地受控 CLI 客户端三大路线，
+            拆解“质保”背后的真实商业边界，并针对 <code>sub2api</code> + <code>vm2api</code> 平台割裂、配置复杂痛点，
+            给出面向 B 端客户的产品能力矩阵与可落地研发演进路线。
+          </p>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-val">3 大路线</div>
+            <div class="kpi-label">Mac mini 实体家宽 · 独享 VPS/槽位 · 托管号池 + 本地 CLI</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val forest">5 级质保</div>
+            <div class="kpi-label">从 L1 封号自动换号到 L5 不保封号，含金量差异极大</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val accent">1 网关 · 1 CLI</div>
+            <div class="kpi-label">企业级转型首要抓手：统一网关 + 零配置 SSO 客户端</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">3 阶段演进</div>
+            <div class="kpi-label">1 个月先止痛统一入口，2–3 个月补齐 B 端治理底座</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="报告目录">
+        <div class="toc-title">目录导航</div>
+        <ul class="toc-list" id="tocList">
+          <li><a href="#summary">00 / 执行摘要</a></li>
+          <li><a href="#market">01 / 市面托管站点全景</a></li>
+          <li><a href="#warranty">02 / 质保机制与商业真相</a></li>
+          <li><a href="#enterprise">03 / 企业级服务商五大能力</a></li>
+          <li><a href="#architecture">04 / sub2api + vm2api 统一架构</a></li>
+          <li><a href="#roadmap">05 / 分阶段研发落地路线</a></li>
+        </ul>
+        <div class="sidebar-note">
+          <strong>数据口径说明</strong>
+          全部报价、地区、协议与质保条款均核验自各站点 2026 年 11–12 月公开页面及服务协议，点击站点名可直接核查原文。
+        </div>
+      </aside>
+
+      <div class="content">
+        <!-- 00 Executive Summary -->
+        <section id="summary">
+          <div class="section-eyebrow">00 / Executive Summary</div>
+          <h2 class="section-title">核心调研结论</h2>
+          <div class="exec-grid">
+            <div class="exec-card">
+              <div class="exec-num">FINDING 01 · 供给分化</div>
+              <h4>硬件重资产 vs 本地受控客户端</h4>
+              <p>实体 Mac mini 家宽托管月租普遍在 ¥649–¥3,500；独享 VPS/槽位托管在 ¥280–¥2,888；2026 年体验最好、增长最快的是 <strong>ReClaude / Clacove</strong> 这类“云端托管号池 + 本地隔离 CLI”，无需远程桌面即可原生运行 Claude Code。</p>
+            </div>
+            <div class="exec-card forest">
+              <div class="exec-num">FINDING 02 · 质保真相</div>
+              <h4>只有管住入口的平台才敢真保封号</h4>
+              <p>多数宣称“30 天质保”的站点（如 LetsGoClaude、StartInSG）实际<strong>只保订阅不保封号</strong>；CCRent 已暂停质保单。真正敢承诺封号补换的（ReClaude、Clacove），核心前提是<strong>上游凭据不落地 + 强制防蒸馏与环境管控</strong>。</p>
+            </div>
+            <div class="exec-card accent">
+              <div class="exec-num">FINDING 03 · 转型路径</div>
+              <h4>解耦控制面与执行面，做企业级网关</h4>
+              <p>不要把 <code>sub2api</code> 和 <code>vm2api</code> 源码揉成一团。应把 <code>vm2api</code> 彻底收编为纯内网执行通道，对外建设<strong>单一统一网关 + 飞书/企微 SSO 零配置 CLI + 官方/云厂商合规主通道</strong>，同时规避开源非商用许可风险。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 01 Market Landscape -->
+        <section id="market">
+          <div class="section-eyebrow">01 / Market Landscape</div>
+          <h2 class="section-title">市面上 Claude 账号托管站点全景调研</h2>
+          <p class="section-intro">
+            支持按托管路线筛选、关键词检索（如地区、机型、协议）或只看提供实质封号保障（L1–L3）的站点。点击表格中的站点名称可直接访问核验。
+          </p>
+
+          <div class="filter-bar">
+            <div class="tabs" role="tablist" aria-label="托管类型筛选">
+              <button class="tab-btn active" data-filter="all" type="button">全部方案 <span class="tab-count" id="cnt-all">21</span></button>
+              <button class="tab-btn" data-filter="mac" type="button">Mac mini 实体托管 <span class="tab-count" id="cnt-mac">12</span></button>
+              <button class="tab-btn" data-filter="vps" type="button">VPS / 容器槽位 <span class="tab-count" id="cnt-vps">6</span></button>
+              <button class="tab-btn" data-filter="cli" type="button">本地 CLI 客户端托管 <span class="tab-count" id="cnt-cli">3</span></button>
+            </div>
+            <div class="filter-controls">
+              <label class="toggle-pill" id="warrantyToggleWrap">
+                <input type="checkbox" id="warrantyOnly" />
+                <span>仅看真保封号（L1–L3）</span>
+              </label>
+              <input class="search-input" id="searchInput" type="search" placeholder="搜索站点、地区、价格、关键词…" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 142px;">站点与类型</th>
+                  <th style="width: 96px;">节点地区</th>
+                  <th style="width: 196px;">底层环境与网络</th>
+                  <th style="width: 184px;">公开月付参考价</th>
+                  <th style="width: 172px;">质保层级与边界</th>
+                  <th>模式与核心特点</th>
+                </tr>
+              </thead>
+              <tbody id="marketTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 02 Warranty Analysis -->
+        <section id="warranty">
+          <div class="section-eyebrow">02 / Warranty Deep-Dive</div>
+          <h2 class="section-title">质保机制分层：哪些站点真兜底，哪些是文字游戏？</h2>
+          <p class="section-intro">
+            调研结果显示，市面上明确承诺质保的站点存在，但不同站点的“质保”定义天差地别。选型或制定自身 SLA 时必须拆分为以下 5 个层级审视：
+          </p>
+
+          <div class="ladder">
+            <div class="ladder-item l1">
+              <div>
+                <span class="badge l1">L1 · 强质保</span>
+                <div class="ladder-tier">周期内封号自动/人工补换</div>
+              </div>
+              <div class="ladder-desc">
+                <strong>核心承诺：</strong>套餐期内遭遇官方封号，由平台兜底换号，用户本地设备绑定与剩余服务期不变。<br />
+                <strong>边界细则：</strong>ReClaude 的 Max 套餐<strong>不限次数换号</strong>，Ultra 每周期前 2 次换 Ultra、第 3 次起换 Max；Clacove 的 <strong>Ultra 企业版承诺 30 分钟内启动换号</strong>，超 4 小时按断服时长 2 倍顺延。
+              </div>
+              <div class="ladder-sites">
+                <span class="lbl">代表站点</span>
+                ReClaude、Clacove
+              </div>
+            </div>
+
+            <div class="ladder-item l2">
+              <div>
+                <span class="badge l2">L2 · 有限补换</span>
+                <div class="ladder-tier">限补 1 次或加价购买质保</div>
+              </div>
+              <div class="ladder-desc">
+                <strong>核心承诺：</strong>核实为非违规封号后免费补换 1 次同档新号，或下单时额外支付质保费。<br />
+                <strong>边界细则：</strong>LikeCC 每 30 天限补 1 次，72h 补不了则账号分项按剩余天数<strong>扣 30% 损耗费退款，机器租金不退</strong>，Team 任一席位违规连坐整组不保；CCKRMAC 需授权取证核查；wenclaude 换号后主动退单扣 ¥200/次。
+              </div>
+              <div class="ladder-sites">
+                <span class="lbl">代表站点</span>
+                LikeCC、NewBeeMac、CCKRMAC、wenclaude
+              </div>
+            </div>
+
+            <div class="ladder-item l3">
+              <div>
+                <span class="badge l3">L3 · 财务止损</span>
+                <div class="ladder-tier">封号按剩余天数比例退款</div>
+              </div>
+              <div class="ladder-desc">
+                <strong>核心承诺：</strong>官方封号或掉会员时直接按未用天数折算退款（通常不换号，风险由卖家兜底）。<br />
+                <strong>边界细则：</strong>noban 承诺 24h 内到账，但在 VPS 搭梯子/代理免责；社区中介独享车普遍采用“前置特征拦截 + 后置模型语义审计”，严禁模型蒸馏与脚本空跑，触发红线不退。
+              </div>
+              <div class="ladder-sites">
+                <span class="lbl">代表站点</span>
+                noban、NodeSeek 担保独享托管车
+              </div>
+            </div>
+
+            <div class="ladder-item l4">
+              <div>
+                <span class="badge l4">L4 · 伪封号质保</span>
+                <div class="ladder-tier">仅保订阅有效 / 仅保首登 / 24h 换机</div>
+              </div>
+              <div class="ladder-desc">
+                <strong>核心承诺：</strong>页面宣传“30 天质保”，但服务协议明确<strong>仅保订阅不提前掉免费版，不补偿 Anthropic 封号</strong>。<br />
+                <strong>边界细则：</strong>LetsGoClaude、StartInSG (Teams) 条款明确写明风控封号无补偿；Claude Agent 仅保交付 24 小时内环境故障换机；Viaaai 号池需下单前逐单书面确认质保边界。
+              </div>
+              <div class="ladder-sites">
+                <span class="lbl">代表站点</span>
+                LetsGoClaude、StartInSG、Claude Agent、Viaaai、天策 AI
+              </div>
+            </div>
+
+            <div class="ladder-item l5">
+              <div>
+                <span class="badge l5">L5 · 无封号保障</span>
+                <div class="ladder-tier">明确不保封号或已暂停质保单</div>
+              </div>
+              <div class="ladder-desc">
+                <strong>核心承诺：</strong>仅对物理硬件在线率、电源网络和硬件故障更换负责，账号安全完全由客户自担。<br />
+                <strong>市场信号：</strong>CCRent 官网直接公告<strong>“平台目前暂停接质保订单”</strong>，充分说明重资产实体托管叠加封号包赔的财务风险极高。
+              </div>
+              <div class="ladder-sites">
+                <span class="lbl">代表站点</span>
+                CCRent、MacBuild、iHomeMac、My AI Mac、AIMacMini、RentMac、Zumac.Ai、Axiig
+              </div>
+            </div>
+          </div>
+
+          <div class="insight-box">
+            <div class="insight-kicker">Business Insight · 质保背后的风控经济学</div>
+            <div class="insight-col">
+              <h4>为什么实体 Mac / Root VPS 很难做无限包赔？</h4>
+              <p>机器交付给客户后运营方丧失请求控制权——一旦用户在机内挂梯子、异地登录、跑反代或模型蒸馏，不仅单号折损订阅费与海外真人 KYC/实体卡成本，还容易污染同网段住宅 IP 导致连坐，赔付模型无法收敛。</p>
+            </div>
+            <div class="insight-col">
+              <h4>为什么受控客户端 / 托管网关敢承诺自动换号？</h4>
+              <p>像 ReClaude、Clacove 将上游凭据永久锁在服务端，用户不碰账密；通过受控网关与本地 CLI 强制执行固定出口绑定、防蒸馏拦截与异常环境自动解绑，把风控主动权握在自己手里，再结合号池热备实现无感补位。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 Enterprise Capabilities -->
+        <section id="enterprise">
+          <div class="section-eyebrow">03 / Enterprise Token Provider Blueprint</div>
+          <h2 class="section-title">转型“企业级 Token 服务商”的核心能力矩阵</h2>
+          <p class="section-intro">
+            个人开发者买的是“便宜和能跑通”；企业 CTO、IT 负责人与采购部门买的是<strong>零配置落地、安全合规、成本可控、稳定 SLA 与可对公结算</strong>。转型前必须先理清两大合规底线：
+          </p>
+
+          <div class="compliance-banner">
+            <h4>商业化转型前必须正视的两条合规红线</h4>
+            <ul>
+              <li><strong>开源许可证边界：</strong><code>vm2api</code> 采用 <strong>Noncommercial License</strong>（对外付费 API 或作为商业云服务组件必须提前取得作者正式书面授权）；<code>sub2api</code> 为 <strong>LGPL-3.0</strong> 且明确未授予商业运营背书。</li>
+              <li><strong>上游供给分层：</strong>中大型 B 端客户的核心生产系统无法承担“违反上游 ToS 随时封号”的业务中断风险。企业级服务商必须采用<strong>多供给分层路由</strong>——以 Anthropic 官方 API / AWS Bedrock / GCP Vertex / Azure OpenAI 为合规主力与高可用兜底，订阅槽位池仅作为合法授权且客户知情的可选降本通道。</li>
+            </ul>
+          </div>
+
+          <div class="pillars-grid">
+            <div class="pillar-card wide">
+              <div class="pillar-head">
+                <h4>支柱 01 · 极致“零配置”接入体验（直击当前最大痛点）</h4>
+                <span class="pillar-num">PRIORITY #1</span>
+              </div>
+              <div class="pillar-sub">彻底消灭员工手动配 <code>ANTHROPIC_BASE_URL</code>、改 <code>config.toml</code>、查代理冲突和在多个后台之间切换的噩梦。</div>
+              <ul class="pillar-list">
+                <li><strong>单一域名 + 单一虚拟 Key + 全协议归一：</strong>对外只暴露一个统一网关入口，原生兼容 <code>/v1/messages</code>、<code>/v1/chat/completions</code>、<code>/v1/responses</code>（含 WebSocket）与 <code>/v1/models</code>，彻底屏蔽底层通道差异。</li>
+                <li><strong>自研跨平台轻量 CLI / 托盘助手：</strong>对标 ReClaude 与 Anthropic <code>Claude Apps Gateway</code>——运行 <code>brand login</code> 拉起飞书/企微 SSO 扫码登录，<strong>员工全程不接触明文长期 Key</strong>；<code>brand setup</code> 自动隔离配置目录启动 Claude Code / Codex / Cursor，不污染原有 <code>~/.claude</code>。</li>
+                <li><strong>一键诊断与 IT 静默下发：</strong>内置 <code>brand doctor</code> 自动测速国内加速节点、校验 TLS/WS 与配额状态，消灭 80% 配置工单；为 50 人以上企业提供 MDM 静默安装与集中策略下发。</li>
+              </ul>
+            </div>
+
+            <div class="pillar-card">
+              <div class="pillar-head">
+                <h4>支柱 02 · 企业身份与组织治理</h4>
+                <span class="pillar-num">GOVERNANCE</span>
+              </div>
+              <ul class="pillar-list">
+                <li><strong>四级多租户模型：</strong>平台运营端 → 企业租户（Org）→ 部门/项目组（Workspace）→ 成员与虚拟 Key。</li>
+                <li><strong>国内主流 SSO + 离职自动停权：</strong>优先打通<strong>飞书、企业微信、钉钉</strong>与 OIDC/SAML 2.0，配合 SCIM 同步组织架构，员工离职秒级吊销所有 Key 与设备会话。</li>
+                <li><strong>RBAC 与客户端准入：</strong>按部门控制模型白名单（如算法组开高阶模型、通用组默认标准模型）；支持按 <code>User-Agent</code> / 设备指纹防私用与防二次转售。</li>
+              </ul>
+            </div>
+
+            <div class="pillar-card">
+              <div class="pillar-head">
+                <h4>支柱 03 · 数据隐私、DLP 与审计合规</h4>
+                <span class="pillar-num">SECURITY</span>
+              </div>
+              <ul class="pillar-list">
+                <li><strong>Zero-Log 零正文留存开关：</strong>默认仅记录元数据（调用人、模型、Input/Output/Cache Token、TTFT、状态码、成本），<strong>绝不落盘代码与 Prompt 正文</strong>。</li>
+                <li><strong>出站前 DLP 脱敏拦截：</strong>确定性规则实时识别并拦截/掩码 AK/SK、私钥、数据库连接串及企业自定义敏感正则。</li>
+                <li><strong>企业可观测投递：</strong>支持审计日志导出及通过 OTLP / Webhook 实时推送至企业自有 SIEM 或日志平台。</li>
+              </ul>
+            </div>
+
+            <div class="pillar-card">
+              <div class="pillar-head">
+                <h4>支柱 04 · 企业级 FinOps 与对公财务</h4>
+                <span class="pillar-num">FINOPS</span>
+              </div>
+              <ul class="pillar-list">
+                <li><strong>Cache 命中透明看板：</strong>精确分项计量 <code>input</code> / <code>output</code> / <code>cache_creation</code> / <code>cache_read</code>，直观展示缓存命中率与节省额，建立“满血不掺水”信任感。</li>
+                <li><strong>多级预算熔断与软降级：</strong>按企业/部门/个人/Key 设置日周月消费硬顶与 RPM/TPM 限流；80% 企微/飞书告警，100% 支持自动降级至低成本模型而非中断开发。</li>
+                <li><strong>成本分摊与 B 端结算：</strong>支持 Tag 成本中心分摊、分部门×分模型月度账单导出、私有合约价目表（分时生效不溯及历史）、授信月结与增值税专票/普票。</li>
+              </ul>
+            </div>
+
+            <div class="pillar-card">
+              <div class="pillar-head">
+                <h4>支柱 05 · 高可用多通道路由与 SLA</h4>
+                <span class="pillar-num">RELIABILITY</span>
+              </div>
+              <ul class="pillar-list">
+                <li><strong>分级渠道池：</strong>企业合规专享池（Anthropic 官方 / AWS Bedrock / GCP Vertex / Azure）保障 99.95%+ SLA 与 ZDR；弹性池负责成本优化。</li>
+                <li><strong>首 Token 缓冲无感重试：</strong>在首个 SSE/WS Token 发出前发生 429、5xx 或槽位冷却，毫秒级自动切换备用上游或降级兜底官方 API，业务零报错。</li>
+                <li><strong>跨层粘性保 Cache + 国内加速：</strong>严格透传会话粘性确保长上下文命中同一上游，结合海外出站与国内多线加速压低 TTFT。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 Architecture -->
+        <section id="architecture">
+          <div class="section-eyebrow">04 / Technical Architecture</div>
+          <h2 class="section-title">如何开发：从 <code>sub2api</code> + <code>vm2api</code> 演进为统一企业网关</h2>
+          <p class="section-intro">
+            核心工程原则是<strong>彻底解耦“统一企业控制/数据面”与“异构执行面”</strong>：对外永远只有一个入口与一个客户端；将 <code>vm2api</code> 降级为纯内网执行通道，关闭其面向终端的控制台与密钥体系。
+          </p>
+
+          <div class="arch-shell">
+            <div class="arch-header">
+              <h4>统一企业级 Token 服务商参考架构图</h4>
+              <span class="arch-hint">点击下方任意架构层查看工程落地细节</span>
+            </div>
+
+            <div class="arch-svg-wrap">
+              <svg viewBox="0 0 920 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="企业级 Token 服务商系统架构图">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#7A746B" />
+                  </marker>
+                  <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#C4462A" />
+                  </marker>
+                </defs>
+
+                <!-- Layer 1: Client Layer -->
+                <g class="arch-node selected" data-layer="client" tabindex="0">
+                  <rect class="layer-box" x="16" y="14" width="888" height="86" rx="8" fill="#FFFFFF" stroke="#C9C2B6" stroke-width="1.3" />
+                  <text x="32" y="36" fill="#C4462A" font-size="11" font-family="ui-monospace, Menlo, monospace" font-weight="700">01 · 接入层 / CLIENT &amp; PORTAL（零配置体验）</text>
+
+                  <rect x="32" y="46" width="265" height="42" rx="6" fill="#FBECE8" stroke="#E8B9AE" />
+                  <text x="46" y="64" fill="#171614" font-size="12.5" font-weight="700">自研统一 CLI / 托盘客户端 (Go)</text>
+                  <text x="46" y="80" fill="#5C4E49" font-size="11">SSO 登录 · 自动注入隔离配置 · 节点测速</text>
+
+                  <rect x="315" y="46" width="286" height="42" rx="6" fill="#F6F4EF" stroke="#D8D2C7" />
+                  <text x="329" y="64" fill="#171614" font-size="12.5" font-weight="700">Claude Code / Codex / Cursor / SDK</text>
+                  <text x="329" y="80" fill="#5C5852" font-size="11">单一网关域名 + 短时效受管虚拟 Key</text>
+
+                  <rect x="619" y="46" width="269" height="42" rx="6" fill="#EAF0F7" stroke="#C0D2E6" />
+                  <text x="633" y="64" fill="#171614" font-size="12.5" font-weight="700">企业自助门户 / 平台运营双后台</text>
+                  <text x="633" y="80" fill="#3D5269" font-size="11">成员管理 · 部门预算 · Cache看板 · 对公开票</text>
+                </g>
+
+                <!-- Arrows L1 -> L2 -->
+                <line x1="164" y1="100" x2="164" y2="128" stroke="#C4462A" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+                <line x1="458" y1="100" x2="458" y2="128" stroke="#C4462A" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+                <line x1="752" y1="100" x2="752" y2="128" stroke="#7A746B" stroke-width="1.5" marker-end="url(#arrow)" />
+
+                <!-- Layer 2 Left: Data Plane -->
+                <g class="arch-node" data-layer="dataplane" tabindex="0">
+                  <rect class="layer-box" x="16" y="132" width="548" height="156" rx="8" fill="#FFFFFF" stroke="#C9C2B6" stroke-width="1.3" />
+                  <text x="32" y="154" fill="#1C5644" font-size="11" font-family="ui-monospace, Menlo, monospace" font-weight="700">02 · 统一高性能数据面网关 / DATA PLANE（Go · 多线边缘接入）</text>
+
+                  <rect x="30" y="166" width="164" height="106" rx="6" fill="#E5F2ED" stroke="#B6D9CC" />
+                  <text x="42" y="186" fill="#171614" font-size="12.5" font-weight="700">全协议统一入口</text>
+                  <text x="42" y="205" fill="#325247" font-size="10.8">/v1/messages</text>
+                  <text x="42" y="221" fill="#325247" font-size="10.8">/v1/chat/completions</text>
+                  <text x="42" y="237" fill="#325247" font-size="10.8">/v1/responses (SSE/WS)</text>
+                  <text x="42" y="253" fill="#325247" font-size="10.8">协议双向标准化转换</text>
+
+                  <rect x="208" y="166" width="164" height="106" rx="6" fill="#F6F4EF" stroke="#D8D2C7" />
+                  <text x="220" y="186" fill="#171614" font-size="12.5" font-weight="700">准入与安全护栏</text>
+                  <text x="220" y="205" fill="#4A4640" font-size="10.8">虚拟 Key / OIDC 验签</text>
+                  <text x="220" y="221" fill="#4A4640" font-size="10.8">UA 白名单 · RBAC</text>
+                  <text x="220" y="237" fill="#4A4640" font-size="10.8">Redis RPM / TPM / 预算</text>
+                  <text x="220" y="253" fill="#4A4640" font-size="10.8">出站 DLP 密钥脱敏</text>
+
+                  <rect x="386" y="166" width="164" height="106" rx="6" fill="#FAF0E2" stroke="#E5C8A1" />
+                  <text x="398" y="186" fill="#171614" font-size="12.5" font-weight="700">智能调度与路由</text>
+                  <text x="398" y="205" fill="#63451E" font-size="10.8">三层粘性保 Cache</text>
+                  <text x="398" y="221" fill="#63451E" font-size="10.8">首 Token 前缓冲重试</text>
+                  <text x="398" y="237" fill="#63451E" font-size="10.8">5h/7d 水位自动熔断</text>
+                  <text x="398" y="253" fill="#63451E" font-size="10.8">故障无感切官方兜底</text>
+                </g>
+
+                <!-- Layer 2 Right: Control Plane -->
+                <g class="arch-node" data-layer="controlplane" tabindex="0">
+                  <rect class="layer-box" x="586" y="132" width="318" height="156" rx="8" fill="#FFFFFF" stroke="#C9C2B6" stroke-width="1.3" />
+                  <text x="602" y="154" fill="#2D4A6B" font-size="11" font-family="ui-monospace, Menlo, monospace" font-weight="700">03 · 企业控制面 / CONTROL PLANE</text>
+
+                  <rect x="602" y="166" width="286" height="32" rx="5" fill="#EAF0F7" stroke="#C0D2E6" />
+                  <text x="614" y="186" fill="#171614" font-size="11" font-weight="600">身份治理：飞书/企微/钉钉 SSO · SCIM · RBAC</text>
+
+                  <rect x="602" y="204" width="286" height="32" rx="5" fill="#F6F4EF" stroke="#D8D2C7" />
+                  <text x="614" y="224" fill="#171614" font-size="11" font-weight="600">FinOps 计费：PG 账本 · 私有价目表 · 成本中心</text>
+
+                  <rect x="602" y="242" width="286" height="30" rx="5" fill="#EFECE4" stroke="#D8D2C7" />
+                  <text x="614" y="261" fill="#171614" font-size="11" font-weight="600">异步审计：Redis Stream → ClickHouse / OTLP</text>
+                </g>
+
+                <!-- Sync arrow between Data & Control -->
+                <line x1="564" y1="210" x2="584" y2="210" stroke="#7A746B" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+
+                <!-- Arrows L2 -> L3 -->
+                <line x1="170" y1="288" x2="170" y2="322" stroke="#1C5644" stroke-width="1.6" marker-end="url(#arrow)" />
+                <line x1="460" y1="288" x2="460" y2="322" stroke="#A66016" stroke-width="1.6" marker-end="url(#arrow)" />
+                <line x1="550" y1="288" x2="730" y2="322" stroke="#7A746B" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow)" />
+
+                <!-- Layer 3: Upstream Adapters -->
+                <g class="arch-node" data-layer="upstream" tabindex="0">
+                  <rect class="layer-box" x="16" y="326" width="888" height="128" rx="8" fill="#181715" stroke="#3B3833" stroke-width="1.3" />
+                  <text x="32" y="348" fill="#E38B73" font-size="11" font-family="ui-monospace, Menlo, monospace" font-weight="700">04 · 异构上游适配层 / UPSTREAM PROVIDERS（全内网隔离 · 对终端彻底不可见）</text>
+
+                  <rect x="32" y="360" width="286" height="78" rx="6" fill="#23322D" stroke="#365D4F" />
+                  <text x="46" y="381" fill="#FFFFFF" font-size="12.5" font-weight="700">官方 &amp; 云厂商合规专享池（主力 + 兜底）</text>
+                  <text x="46" y="400" fill="#BBD6CC" font-size="11">Anthropic 官方 API · AWS Bedrock</text>
+                  <text x="46" y="417" fill="#BBD6CC" font-size="11">GCP Vertex AI · Azure / OpenAI 官方</text>
+                  <text x="46" y="431" fill="#82BCA7" font-size="10.5" font-family="ui-monospace, Menlo, monospace">SLA 99.95%+ · 支持 ZDR 协议</text>
+
+                  <rect x="334" y="360" width="288" height="78" rx="6" fill="#2D261D" stroke="#6E5230" />
+                  <text x="348" y="381" fill="#FFFFFF" font-size="12.5" font-weight="700">VM2API 内网执行面 Adapter</text>
+                  <text x="348" y="400" fill="#DFCDB7" font-size="11">关停公网面板，仅走内网 Master Key / mTLS</text>
+                  <text x="348" y="417" fill="#DFCDB7" font-size="11">透传 x-session-id · 同步 /v1/usage 5h/7d 水位</text>
+                  <text x="348" y="431" fill="#E3B374" font-size="10.5" font-family="ui-monospace, Menlo, monospace">1 VM = 1 独立静态家宽 · 商业需先获授权</text>
+
+                  <rect x="638" y="360" width="250" height="78" rx="6" fill="#262522" stroke="#4D4A44" />
+                  <text x="652" y="381" fill="#FFFFFF" font-size="12.5" font-weight="700">过渡期 Sub2API / 其他上游</text>
+                  <text x="652" y="400" fill="#C7C2B8" font-size="11">存量 OAuth / 第三方批发渠道纳管</text>
+                  <text x="652" y="417" fill="#C7C2B8" font-size="11">按统一路由权重平滑切换与下线</text>
+                  <text x="652" y="431" fill="#9E988E" font-size="10.5" font-family="ui-monospace, Menlo, monospace">零停机平滑迁移策略</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="arch-detail" id="archDetail">
+              <div>
+                <div class="arch-detail-tag" id="archDetailTag">LAYER 01 · CLIENT &amp; PORTAL</div>
+                <div class="arch-detail-title" id="archDetailTitle">自研零配置 CLI + 企业自助门户</div>
+              </div>
+              <div class="arch-detail-body" id="archDetailBody">
+                用 Go 编写跨平台单二进制 CLI，内置 OAuth Device Flow，执行 <code>brand login</code> 拉起飞书/企微登录获取短时效凭据；执行 <code>brand claude</code> 或 <code>brand codex</code> 自动以独立配置目录（如 <code>CLAUDE_CONFIG_DIR</code>）启动官方客户端，自动清理冲突环境变量并按实测延迟选择最优国内接入点，彻底解决用户配置复杂问题。
+              </div>
+            </div>
+          </div>
+
+          <h3 class="sub-title">三个关键工程决策（避坑指南）</h3>
+          <div class="eng-grid">
+            <div class="eng-card">
+              <h4>1. 为什么不把 sub2api 和 vm2api 源码硬合并？</h4>
+              <p>社区虽有像 <a class="site-link" href="https://github.com/emstudio010-hub/Es2API" target="_blank" rel="noopener">Es2API</a> 的整合尝试，但 <code>sub2api</code> 的数据模型以“个人充值账号”为中心，硬改 Org/Team/SSO/后付费账单会导致上游更新冲突爆炸，且会把 LGPL-3.0 与非商用许可深度绑定。<strong>应做外置统一网关 + 内网 Adapter 解耦。</strong></p>
+            </div>
+            <div class="eng-card">
+              <h4>2. 如何收编 vm2api 并保住 Prompt Cache？</h4>
+              <p>彻底关闭 <code>vm2api</code> 的公网端口与用户面板；统一网关路由到 <code>vm2api</code> 时强制透传统一的 <code>x-session-id</code> 防止双层负载均衡打散缓存；后台定时轮询 <code>/v1/usage</code>，槽位水位超 85% 自动摘除并切官方 API 兜底。</p>
+            </div>
+            <div class="eng-card">
+              <h4>3. 高并发计费绝不能同步写大表</h4>
+              <p>推荐 <strong>Go + PostgreSQL + Redis + ClickHouse</strong> 组合：数据面仅做流式代理与 Redis 实时配额预检，请求结束时异步将用量事件写入 Redis Stream / Kafka，由后台 Worker 批量写入 ClickHouse 并原子更新 PG 财务账本。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 Roadmap -->
+        <section id="roadmap">
+          <div class="section-eyebrow">05 / Execution Roadmap</div>
+          <h2 class="section-title">分阶段研发落地路线图</h2>
+          <p class="section-intro">
+            不建议一上来憋半年大招。按“先消灭客户配置痛点 → 再拿下 B 端采购门槛 → 最后构筑合规与大客户护城河”三步推进：
+          </p>
+
+          <div class="roadmap">
+            <div class="phase-card p1">
+              <div class="phase-top">
+                <span class="phase-pill">PHASE 1</span>
+                <span class="phase-time">第 1 – 4 周</span>
+              </div>
+              <h4>统一入口 + 零配置止痛</h4>
+              <div class="phase-goal">立刻消除平台割裂和配置工单，拉升留存与转化</div>
+              <ul class="phase-list">
+                <li>建立<strong>唯一对外网关域名 + 单一虚拟 Key</strong>，把 <code>vm2api</code> 转为纯内网通道并与官方 API 统一纳管。</li>
+                <li>发布 v1 跨平台<strong>一键配置 CLI</strong>（覆盖 Claude Code / Codex / Cursor 自动配置与 <code>doctor</code> 自检）。</li>
+                <li>上线首 Token 前缓冲重试与<strong>异常自动降级官方 API</strong> 兜底策略。</li>
+              </ul>
+            </div>
+
+            <div class="phase-card p2">
+              <div class="phase-top">
+                <span class="phase-pill">PHASE 2</span>
+                <span class="phase-time">第 2 – 3 个月</span>
+              </div>
+              <h4>企业级治理底座上线</h4>
+              <div class="phase-goal">补齐 B 端 CTO / IT / 财务审查的硬性能力，签下企业年单</div>
+              <ul class="phase-list">
+                <li>落地 Org / 部门 / RBAC 多租户模型，打通<strong>飞书 / 企微 / 钉钉 SSO + 离职自动停权</strong>。</li>
+                <li>交付独立<strong>企业客户自助后台</strong>：预算熔断告警、Cache 命中看板、成本中心月账单导出、对公授信与开票。</li>
+                <li>上线 <strong>Zero-Log 零正文留存开关</strong>与基础 DLP 凭据脱敏拦截。</li>
+              </ul>
+            </div>
+
+            <div class="phase-card p3">
+              <div class="phase-top">
+                <span class="phase-pill">PHASE 3</span>
+                <span class="phase-time">第 4 – 6 个月</span>
+              </div>
+              <h4>规模化合规与大客户护城河</h4>
+              <div class="phase-goal">切入中大型企业高客单价合同与私有化交付</div>
+              <ul class="phase-list">
+                <li>扩大 AWS Bedrock / GCP Vertex / 官方企业批发渠道占比；理顺 <code>vm2api</code> 商业书面授权或完成自研干净替代。</li>
+                <li>支持<strong>混合云 / 客户 VPC 私有化数据面部署</strong>，实现代码与 Prompt 流量不出企业内网。</li>
+                <li>开放 Management API、OTLP 遥测对接及企业级 MCP 统一治理代理。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div>Claude 账号托管市场调研 & 企业级 Token 服务商演进蓝图 · 2026 年 12 月整理</div>
+    <div>免责提示：第三方站点价格与条款可能随上游政策实时调整，商务合作前请以各服务商最新书面协议为准。</div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const SITES = [
+      // Mac mini (12)
+      {
+        name: "StartInSG",
+        url: "https://startinsg.com/pricing/",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "新加坡",
+        env: "Mac mini M6 (16G/256G)，住宅光纤（个人共享IP，独立IP +¥200；企业一机一线）",
+        price: "Solo+Pro ¥1,799 / Max ¥2,599 / Teams ¥2,699 / Ultra ¥3,499；企业裸机 ¥3,500",
+        tier: "l4",
+        tierLabel: "L4 · 仅保订阅",
+        warrantyNote: "仅 Teams 档有 30 天订阅保障；风控封号明确不赔、不补、不退",
+        features: "新加坡本地资料+卡开通；企业版新装独立宽带、可开公司发票（最短租 3 个月）"
+      },
+      {
+        name: "LikeCC",
+        url: "https://likecc.app/",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "海外家宽",
+        env: "Mac mini M4 / M6 (16G/256G) 整机独享 + 家宽 IP，VNC/UU 远程",
+        price: "纯机 M4 ¥799 / M6 ¥1,199；含 Max ¥1,988–2,388；Team 组合 ¥2,497 起",
+        tier: "l2",
+        tierLabel: "L2 · 有限补换",
+        warrantyNote: "每 30 天免费补换 1 次；72h 补不了账号分项扣 30% 退款，机器租金不退，Team 连坐不保",
+        features: "主推 Claude Team 组合，售后规则最细，可开发票，明确严禁机内跑 sub2api/反代"
+      },
+      {
+        name: "CCRent",
+        url: "https://ccrent.org/pricing/",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "美/日/韩/新/马/印尼/越",
+        env: "Mac mini M4 / M6，当地千兆光纤家宽，预装 Claude Code",
+        price: "纯机 $159；含 Max $360；含 Ultra $518（美区略贵）",
+        tier: "l5",
+        tierLabel: "L5 · 暂停质保",
+        warrantyNote: "明确不含质保、封号不补；官网已公告「平台目前暂停接质保订单」",
+        features: "覆盖国家地区最多，主打真海外家宽交付当天自验；团队多台支持对公打款与开票"
+      },
+      {
+        name: "My AI Mac",
+        url: "https://myaimac.com/",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "澳洲墨尔本",
+        env: "实体 Mac mini (M4/M6)，澳洲 NBN 家庭宽带或 Starlink 独立出口",
+        price: "官网动态报价；另提供账号代购 Pro ¥200–300 / Max ¥1,000–1,500",
+        tier: "l5",
+        tierLabel: "L5 · 自担风险",
+        warrantyNote: "不代办 KYC，账号风控风险客户自担",
+        features: "同时支持寄送自有 Mac 托管（可开苹果查找激活锁）、整机租用及 AWS VPS"
+      },
+      {
+        name: "NewBeeMac",
+        url: "https://newbeemac.com/",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "澳洲墨尔本",
+        env: "实体 Mac mini M6 + 澳洲本地网络（独立公网 IP 可选）+ 硬件采集器",
+        price: "纯机 ¥999；含 Max 5x ¥2,499；含 Ultra 10x ¥3,499（需 1 个月押金）",
+        tier: "l2",
+        tierLabel: "L2 · 席位更换",
+        warrantyNote: "含账号套餐非违规导致受限可更换席位",
+        features: "主打硬件采集器远程连接 + 中澳高速通道 + 澳洲 KYC 账号"
+      },
+      {
+        name: "Viaaai",
+        url: "https://www.viaaai.com/mini",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "美国加州",
+        env: "实体 Mac mini M4，加州真实住宅宽带（AT&T / Comcast），预装 Tailscale",
+        price: "纯机 M4 ¥699；独立 AI 号池 Pro ¥350 / Max 20x ¥2,500",
+        tier: "l4",
+        tierLabel: "L4 · 逐单确认",
+        warrantyNote: "号池标称 30 天质保（具体封号边界需下单前书面确认）；Mac 托管不保第三方账号",
+        features: "同时运营 API 中转 + 美国加州住家 Mac 托管 + 独立 AI 号池"
+      },
+      {
+        name: "MacBuild",
+        url: "https://getmacbuild.com/claude-code-mac",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "马来西亚",
+        env: "实体 Mac mini M4，马来西亚本地共享或独立线路",
+        price: "纯机 ¥899(共享)/¥1,099(独立)；Max 5x ¥1,899–2,099；20x ¥3,199–3,399",
+        tier: "l5",
+        tierLabel: "L5 · 不保封号",
+        warrantyNote: "官网明确声明不保证任何账号不被封禁",
+        features: "东南亚延迟较低，可选自带号或代开 Max 5x / 20x"
+      },
+      {
+        name: "iHomeMac",
+        url: "https://ihomemac.com/zh",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "日/韩/澳/蒙/美/欧",
+        env: "M2/M4/M6/M5 Pro，放在各国住户家中，一机一条家宽",
+        price: "纯机 M2 ¥649 起 / M6 ¥849 起；支持 ¥199 体验 7 天（可抵月租）",
+        tier: "l5",
+        tierLabel: "L5 · 纯机托管",
+        warrantyNote: "公开价不含账号；网络/硬件累计停机满 24h 顺延 1 天",
+        features: "交付清单极透明，不保留管理账户，支持对公转账及普票/专票"
+      },
+      {
+        name: "CCKRMAC",
+        url: "https://cckrmac.org/",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "韩国首尔",
+        env: "Mac mini M4，首尔千兆家宽一机一户，UU 远程 + SSH",
+        price: "纯机 ¥888；首月 Max 5x ¥1,788；次月开放升级 Max 20x ¥2,788",
+        tier: "l2",
+        tierLabel: "L2 · 可选质保",
+        warrantyNote: "仅 Max 套餐可选质保，封号需授权取证查明原因，违规停用不保",
+        features: "韩国首尔低延迟节点，设备与订阅分账清晰"
+      },
+      {
+        name: "AIMacMini",
+        url: "https://aimacmini.com/zh-tw/mac-mini",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "韩国首尔",
+        env: "Mac mini M6 + 韩国 KT 固定双 ISP 家宽（AS4766），全本地时区/语言/DNS",
+        price: "纯机 $199/月（年付合 $169.15）；另售独立固定 IP $9.9 起，订阅单卖",
+        tier: "l5",
+        tierLabel: "L5 · 不退不保",
+        warrantyNote: "按 30 天计费，下单不退，不含第三方账号封禁担保",
+        features: "主打原生 KT 家宽环境信号四一致（IP/时区/语言/DNS），无代理中转"
+      },
+      {
+        name: "RentMac (CoreSpeed)",
+        url: "https://rentmac.store/",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "美 / 澳 / 日",
+        env: "实体 Mac mini M6，当地住宅宽带，独立网段隔离",
+        price: "纯机 $200/月（不含模型订阅，Stripe 可开发票）",
+        tier: "l5",
+        tierLabel: "L5 · 纯硬件",
+        warrantyNote: "纯硬件 + AI Agent 运行环境，账号自备并自担条款风险",
+        features: "面向重度 Agent 开发者，预装 Claude Code / Codex / CoreSpeed MCP / SSH"
+      },
+      {
+        name: "Zumac.Ai",
+        url: "https://www.szbshr.com/",
+        type: "mac",
+        typeLabel: "Mac mini",
+        region: "新加坡 / 美 / 日",
+        env: "实体 Mac mini M6，新加坡家宽/商宽千兆口",
+        price: "纯设备 ¥999；搭售 Team Premium ¥2,499（两年付到期机器归客户）",
+        tier: "l5",
+        tierLabel: "L5 · 硬件保障",
+        warrantyNote: "服务方故障超 48h 按天退还，不含账号封号赔付",
+        features: "支持 UU 远程 / Tailscale / Cloudflare 固定浏览器入口，可开票（+3% 税点）"
+      },
+
+      // VPS & Container Slots (6)
+      {
+        name: "LetsGoClaude",
+        url: "https://letsgoclaude.com/",
+        type: "vps",
+        typeLabel: "独享 VPS",
+        region: "海外多区（含新加坡）",
+        env: "独享 4C8G VPS + 专属家宽 ISP，支持 SSH 或本机加密转发",
+        price: "预约制（运营方公开披露下批将涨至约 ¥1,900/月）",
+        tier: "l4",
+        tierLabel: "L4 · 只保订阅",
+        warrantyNote: "30 天订阅质保仅保不提前掉免费版；协议明确 Anthropic 封号无任何补偿",
+        features: "主打「一人一机一号一 IP + 海外实体卡真人持有人协助 KYC」"
+      },
+      {
+        name: "天策 AI",
+        url: "https://tiancexai.com/products/claude-vn-vps-reserve",
+        type: "vps",
+        typeLabel: "独享 VPS",
+        region: "越南",
+        env: "越南独享 VPS + 独享越南家宽 ISP + 真实 Claude Code 进程转发",
+        price: "Max 5x ¥1,688 / Ultra 20x ¥2,888（¥200 预约定金随时可退）",
+        tier: "l4",
+        tierLabel: "L4 · 3 天售后",
+        warrantyNote: "标称 3 天售后，无长周期封号包赔条款",
+        features: "主打「号籍 = 卡籍 = IP 籍」全越南三同源，可开发票（+5% 税点）"
+      },
+      {
+        name: "noban",
+        url: "https://claude-noban.online/",
+        type: "vps",
+        typeLabel: "独享 VPS",
+        region: "新加坡",
+        env: "新加坡 2C4G Ubuntu 24.04 VPS（含 root）+ 低延迟中转",
+        price: "微信询价（分 Max x5 / Max x20 两档；5 台以上团队折扣）",
+        tier: "l3",
+        tierLabel: "L3 · 封号按天退",
+        warrantyNote: "封号/掉会员双重质保：24h 内按未使用天数比例退款（不换号）；搭梯子免责",
+        features: "卡密一键取 SSH 命令，瞄准 5–20 人团队与科研实验室，可统一开发票"
+      },
+      {
+        name: "Claude Agent",
+        url: "https://claudeagent.com.cn/claude-tuoguan/",
+        type: "vps",
+        typeLabel: "容器槽位",
+        region: "美国",
+        env: "容器级隔离 Linux 槽位 + 美国静态住宅 IP + 聚合 Key 网关（思路类似 vm2api）",
+        price: "Pro 独享 ¥280 / 30 天（支持多台 Pro 叠加聚合调度）",
+        tier: "l4",
+        tierLabel: "L4 · 24h 换机",
+        warrantyNote: "仅保交付 24h 内非自身原因封号免费换机；之后确认封号租约终止不退",
+        features: "无需远程桌面，两行环境变量直连；控制台支持调优先级、粘性席位与 5h/7d 保护线"
+      },
+      {
+        name: "Axiig",
+        url: "https://vps.axiig.com/faq",
+        type: "vps",
+        typeLabel: "云工作站/专线",
+        region: "日本",
+        env: "日本 Win/Linux 云工作站，或日本家宽按域名分流独享代理专线",
+        price: "普通专线 ¥49 / Claude 日本家宽分流 ¥99/月（不含账号）",
+        tier: "l5",
+        tierLabel: "L5 · 纯网络",
+        warrantyNote: "不含账号且明确无免封号承诺；家宽出口为共享池",
+        features: "面向已有官方账号的轻量化低成本环境出口方案"
+      },
+      {
+        name: "自建家宽 VPS / 社区托管车",
+        url: "https://vpsknow.com/guides/claude-residential-vps-selection-guide/",
+        type: "vps",
+        typeLabel: "自建 / 担保车",
+        region: "美国 / 全球",
+        env: "干杯云 AT&T(¥138)、AaITR Verizon(¥149)、ATTVPS($28.88)、YINNET($6起) 等",
+        price: "自建家宽 ¥40–210/月；NodeSeek 独享 Pro 托管车约 ¥300/月",
+        tier: "l3",
+        tierLabel: "L3 · 中介担保",
+        warrantyNote: "部分社区个人车支持 30 天中介担保、正常使用封号按天退，前置+语义审计严打蒸馏",
+        features: "性价比高、可控性强，但缺乏长期主体背书与企业对公交付能力"
+      },
+
+      // Local Managed CLI Clients (3)
+      {
+        name: "ReClaude",
+        url: "https://docs.reclaude.ai/account/subscription",
+        type: "cli",
+        typeLabel: "本地 CLI 托管",
+        region: "云端官方号池",
+        env: "本机运行 reclaude 后台进程 + 服务端托管官方号，独立隔离 ~/.claude，支持桌面端",
+        price: "Max 两人拼车 ¥600 / 独享 Max ¥1,000 / 独享 Ultra ¥2,200（另有 Codex 套餐）",
+        tier: "l1",
+        tierLabel: "L1 · 自动换号",
+        warrantyNote: "月套餐官方封号自动排队换号：Max 不限次；Ultra 每周期前 2 次换 Ultra、第 3 次起换 Max",
+        features: "目前原生体验标杆：免配 API Key、支持多组织绑定（--org）与团队按席位管理、改环境自动解绑护号"
+      },
+      {
+        name: "Clacove",
+        url: "https://clacove.com/",
+        type: "cli",
+        typeLabel: "本地 CLI 托管",
+        region: "云端固定出口",
+        env: "Win/macOS/Linux 原生客户端 + 固定出口网关，源码留本机，闲置停止后台轮询",
+        price: "下单页实时报价（独享 / 双人・四人拼车 / Ultra 企业版）",
+        tier: "l1",
+        tierLabel: "L1 · 30天补换+SLA",
+        warrantyNote: "30 天质保人工核验补换同档账号；Ultra 企业版 30 分钟内处理，超 4h 按 2 倍断服时长顺延",
+        features: "独立目录隔离不改 ~/.claude，实时同步 5h/7d 官方窗口，明确提出企业版响应 SLA"
+      },
+      {
+        name: "wenclaude",
+        url: "https://wenclaude.com/",
+        type: "cli",
+        typeLabel: "本地 CLI 托管",
+        region: "云端直达环境",
+        env: "成品号+全套环境，或自有官方账号仅购买「环境配置服务」，本机命令行直跑",
+        price: "控制台实时报价（分「质保首登」与「质保封号」两档）",
+        tier: "l2",
+        tierLabel: "L2 · 可选全程保",
+        warrantyNote: "可选订阅期内「质保封号」；独享退单若曾换号每次扣 ¥200，严禁反代与第三方程序",
+        features: "特色是支持自带官方订阅仅付费托管环境，代码留在本地硬盘"
+      }
+    ];
+
+    const ARCH_DETAILS = {
+      client: {
+        tag: "LAYER 01 · CLIENT & PORTAL",
+        title: "自研零配置 CLI + 企业自助门户",
+        body: "用 Go 编写跨平台单二进制 CLI，内置 OAuth Device Flow：执行 <code>brand login</code> 拉起飞书/企微登录获取短时效凭据；执行 <code>brand claude</code> / <code>brand codex</code> 自动以独立配置目录（如 <code>CLAUDE_CONFIG_DIR</code>）启动官方工具，自动清理冲突环境变量并按实测延迟选择最优国内加速入口，彻底解决配置复杂问题。"
+      },
+      dataplane: {
+        tag: "LAYER 02 · UNIFIED DATA PLANE",
+        title: "统一高性能多协议网关（Go）",
+        body: "对外只暴露单一域名与单一虚拟 Key，通吃 <code>/v1/messages</code>、<code>/v1/chat/completions</code> 与 <code>/v1/responses</code>（含 WebSocket）。在流式首 Token 发出前缓存状态，一旦上游返回 429/5xx 或槽位触发 5h/7d 保护线，毫秒级自动无感重试或降级切官方 API，确保企业开发不中断。"
+      },
+      controlplane: {
+        tag: "LAYER 03 · ENTERPRISE CONTROL PLANE",
+        title: "多租户身份治理 + FinOps 计费 + 异步审计",
+        body: "PostgreSQL 承载 Org / 部门 / RBAC、私有合约价目表与后付费财务账本；Redis 承载 RPM/TPM 限流、预算实时扣除与三层粘性映射；请求审计事件通过 Redis Stream 异步批量落盘 ClickHouse（开启 Zero-Log 时绝不存正文），并支持 OTLP 投递企业 SIEM。"
+      },
+      upstream: {
+        tag: "LAYER 04 · HETEROGENEOUS UPSTREAM",
+        title: "异构执行面全内网收编（官方为主 · VM2API 为辅）",
+        body: "对 B 端主力提供 Anthropic 官方 API / AWS Bedrock / GCP Vertex / Azure 合规专享池；将 <code>vm2api</code> 彻底关停公网入口并降级为内网 Provider，透传 <code>x-session-id</code> 保持 Prompt Cache 命中，后台轮询 <code>/v1/usage</code> 实时同步水位。商业运营需严格处理 <code>vm2api</code> 非商用书面授权或完成自研替代。"
+      }
+    };
+
+    // Render table
+    const tbody = document.getElementById("marketTbody");
+    const searchInput = document.getElementById("searchInput");
+    const warrantyOnly = document.getElementById("warrantyOnly");
+    const warrantyToggleWrap = document.getElementById("warrantyToggleWrap");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    let currentFilter = "all";
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const onlyStrong = warrantyOnly.checked;
+      const strongTiers = new Set(["l1", "l2", "l3"]);
+
+      const filtered = SITES.filter(s => {
+        if (currentFilter !== "all" && s.type !== currentFilter) return false;
+        if (onlyStrong && !strongTiers.has(s.tier)) return false;
+        if (q) {
+          const hay = `${s.name} ${s.typeLabel} ${s.region} ${s.env} ${s.price} ${s.tierLabel} ${s.warrantyNote} ${s.features}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-row">当前筛选条件下暂无匹配站点，请清空搜索词或取消“仅看真保封号”重试。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => `
+        <tr>
+          <td>
+            <a class="site-link" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.name} ↗</a><br />
+            <span class="site-type-tag ${s.type}">${s.typeLabel}</span>
+          </td>
+          <td>${s.region}</td>
+          <td>${s.env}</td>
+          <td class="price-cell">${s.price}</td>
+          <td>
+            <span class="badge ${s.tier}">${s.tierLabel}</span>
+            <span class="warranty-note">${s.warrantyNote}</span>
+          </td>
+          <td>${s.features}</td>
+        </tr>
+      `).join("");
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderTable();
+      });
+    });
+
+    searchInput.addEventListener("input", renderTable);
+    warrantyOnly.addEventListener("change", () => {
+      warrantyToggleWrap.classList.toggle("checked", warrantyOnly.checked);
+      renderTable();
+    });
+
+    renderTable();
+
+    // Architecture interactive nodes
+    const archNodes = document.querySelectorAll(".arch-node");
+    const archDetailTag = document.getElementById("archDetailTag");
+    const archDetailTitle = document.getElementById("archDetailTitle");
+    const archDetailBody = document.getElementById("archDetailBody");
+
+    function selectArch(layerKey) {
+      const data = ARCH_DETAILS[layerKey];
+      if (!data) return;
+      archNodes.forEach(n => n.classList.toggle("selected", n.dataset.layer === layerKey));
+      archDetailTag.textContent = data.tag;
+      archDetailTitle.textContent = data.title;
+      archDetailBody.innerHTML = data.body;
+    }
+
+    archNodes.forEach(node => {
+      node.addEventListener("click", () => selectArch(node.dataset.layer));
+      node.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectArch(node.dataset.layer);
+        }
+      });
+    });
+
+    // Scroll progress & active TOC highlight
+    const progressBar = document.getElementById("progress-bar");
+    const sections = document.querySelectorAll(".content section[id]");
+    const tocLinks = document.querySelectorAll("#tocList a");
+    const topNavLinks = document.querySelectorAll(".top-nav a");
+
+    function onScroll() {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      progressBar.style.width = pct + "%";
+
+      let currentId = sections[0]?.id || "summary";
+      for (const sec of sections) {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 120) currentId = sec.id;
+      }
+      tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + currentId));
+      topNavLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + currentId));
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // Copy share link
+    const toast = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("已复制当前网页链接，可直接发给同事或客户");
+      } catch {
+        showToast("请直接复制浏览器地址栏链接");
+      }
+    });
+  </script>
+</body>
+</html>
